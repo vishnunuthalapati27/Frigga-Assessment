@@ -1,6 +1,5 @@
 const { z } = require("zod");
 const Roadmap = require("../models/Roadmap");
-const Career = require("../models/Career");
 const asyncHandler = require("../utils/asyncHandler");
 const { sendSuccess } = require("../utils/response");
 const { parseOrThrow } = require("../utils/validation");
@@ -37,78 +36,6 @@ const createRoadmap = asyncHandler(async (req, res) => {
   const input = parseOrThrow(roadmapSchema, req.body);
   const roadmap = await Roadmap.create({ ...input, userId: req.user._id });
   return sendSuccess(res, { roadmap: roadmapWithProgress(roadmap) }, "Roadmap created", 201);
-});
-
-const getRecommendedRoadmap = asyncHandler(async (req, res) => {
-  const career = req.user.targetCareer
-    ? await Career.findById(req.user.targetCareer)
-    : null;
-  if (!career?.roadmapTemplate?.stages?.length) {
-    const error = new Error("Choose a target career with a learning roadmap first");
-    error.status = 400;
-    throw error;
-  }
-  const activeRoadmap = await Roadmap.findOne({
-    userId: req.user._id,
-    targetCareer: career.title,
-    status: "active"
-  }).sort({ createdAt: 1 });
-  return sendSuccess(res, {
-    career: { _id: career._id, title: career.title },
-    template: career.roadmapTemplate,
-    activeRoadmap: activeRoadmap ? roadmapWithProgress(activeRoadmap) : null
-  }, "Recommended roadmap");
-});
-
-const useRecommendedRoadmap = asyncHandler(async (req, res) => {
-  const career = req.user.targetCareer
-    ? await Career.findById(req.user.targetCareer)
-    : null;
-  if (!career?.roadmapTemplate?.stages?.length) {
-    const error = new Error("Choose a target career with a learning roadmap first");
-    error.status = 400;
-    throw error;
-  }
-  const existing = await Roadmap.findOne({
-    userId: req.user._id,
-    targetCareer: career.title,
-    status: "active"
-  }).sort({ createdAt: 1 });
-  if (existing) {
-    return sendSuccess(res, { roadmap: roadmapWithProgress(existing), created: false }, "Active roadmap already exists");
-  }
-
-  const { title, description, stages } = career.roadmapTemplate;
-  let roadmap;
-  let created = true;
-  try {
-    roadmap = await Roadmap.findOneAndUpdate(
-      { userId: req.user._id, templateCareerId: career._id },
-      {
-        $setOnInsert: {
-          userId: req.user._id,
-          templateCareerId: career._id,
-          title,
-          targetCareer: career.title,
-          description,
-          stages,
-          status: "active"
-        }
-      },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
-    );
-  } catch (error) {
-    if (error.code !== 11000) throw error;
-    roadmap = await Roadmap.findOne({ userId: req.user._id, templateCareerId: career._id });
-    if (!roadmap) throw error;
-    created = false;
-  }
-  return sendSuccess(
-    res,
-    { roadmap: roadmapWithProgress(roadmap), created },
-    created ? "Career roadmap created" : "Active roadmap already exists",
-    created ? 201 : 200
-  );
 });
 
 async function findOwnedRoadmap(userId, roadmapId) {
@@ -154,10 +81,8 @@ const deleteRoadmap = asyncHandler(async (req, res) => {
 module.exports = {
   createRoadmap,
   deleteRoadmap,
-  getRecommendedRoadmap,
   getRoadmap,
   listRoadmaps,
   roadmapWithProgress,
-  updateRoadmap,
-  useRecommendedRoadmap
+  updateRoadmap
 };

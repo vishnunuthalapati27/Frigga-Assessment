@@ -11,8 +11,6 @@ import RoadmapsPage from "./pages/RoadmapsPage";
 import AssessmentsPage from "./pages/AssessmentsPage";
 import GoalsPage from "./pages/GoalsPage";
 import ProgressPage from "./pages/ProgressPage";
-import LearningResourcesPage from "./pages/LearningResourcesPage";
-
 export default function App() {
   return (
     <Routes>
@@ -27,7 +25,6 @@ export default function App() {
           <Route path="analysis" element={<AnalysisPage />} />
           <Route path="roadmaps" element={<RoadmapsPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
-          <Route path="resources" element={<LearningResourcesPage />} />
           <Route path="goals" element={<GoalsPage />} />
           <Route path="progress" element={<ProgressPage />} />
         </Route>

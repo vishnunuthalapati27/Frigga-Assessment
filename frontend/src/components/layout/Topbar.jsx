@@ -9,7 +9,6 @@ const titles = {
   "/analysis": "Skill Gap Analysis",
   "/roadmaps": "Learning Roadmaps",
   "/assessments": "Assessments",
-  "/resources": "Learning Resources",
   "/goals": "Learning Goals",
   "/progress": "My Progress",
   "/settings": "Profile & Settings"

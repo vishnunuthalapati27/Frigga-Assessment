@@ -11,7 +11,6 @@ const quizzes = [
   {
     title: "JavaScript Fundamentals",
     technology: "JavaScript",
-    careerTitles: ["Frontend Developer", "Backend Developer", "Full Stack Developer", "MERN Stack Developer", "Java Full Stack Developer"],
     skills: ["JavaScript"],
     topics: ["Modern JavaScript", "JavaScript and browser APIs"],
     description: "Core language behavior, functions and modern syntax.",
@@ -26,7 +25,6 @@ const quizzes = [
   {
     title: "React Essentials",
     technology: "React",
-    careerTitles: ["Frontend Developer", "Full Stack Developer", "MERN Stack Developer"],
     skills: ["React"],
     topics: ["React", "React.js", "React patterns"],
     description: "Components, props, state and common React patterns.",
@@ -41,7 +39,6 @@ const quizzes = [
   {
     title: "HTML and CSS Basics",
     technology: "HTML and CSS",
-    careerTitles: ["Frontend Developer", "Full Stack Developer", "MERN Stack Developer", "Java Full Stack Developer"],
     skills: ["HTML", "CSS"],
     topics: ["HTML and CSS", "Semantic HTML and accessibility", "Responsive CSS"],
     description: "Accessible markup and foundational layout behavior.",
@@ -56,7 +53,6 @@ const quizzes = [
   {
     title: "Node.js and Express",
     technology: "Node.js",
-    careerTitles: ["Backend Developer", "Full Stack Developer", "MERN Stack Developer"],
     skills: ["Node.js", "Express"],
     topics: ["Node.js", "Express middleware", "REST APIs"],
     description: "Server runtime concepts and Express API fundamentals.",
@@ -71,7 +67,6 @@ const quizzes = [
   {
     title: "MongoDB and Mongoose",
     technology: "MongoDB",
-    careerTitles: ["Backend Developer", "Full Stack Developer", "MERN Stack Developer"],
     skills: ["MongoDB", "Databases"],
     topics: ["MongoDB and Mongoose", "Data modeling"],
     description: "Document database and schema modeling fundamentals.",
@@ -86,7 +81,6 @@ const quizzes = [
   {
     title: "Java and Object-Oriented Programming",
     technology: "Java",
-    careerTitles: ["Java Developer", "Java Full Stack Developer"],
     skills: ["Java"],
     topics: ["Core Java", "OOP", "Object-oriented design"],
     description: "Java language fundamentals, classes and object-oriented design.",
@@ -101,7 +95,6 @@ const quizzes = [
   {
     title: "SQL Fundamentals",
     technology: "SQL",
-    careerTitles: ["Java Developer", "Java Full Stack Developer", "Data Analyst"],
     skills: ["SQL", "Databases"],
     topics: ["SQL", "SQL queries", "SQL and persistence"],
     description: "Queries, joins and aggregation for relational data.",
@@ -116,7 +109,6 @@ const quizzes = [
   {
     title: "Python Fundamentals",
     technology: "Python",
-    careerTitles: ["Python Developer", "Data Analyst"],
     skills: ["Python"],
     topics: ["Python fundamentals", "Data cleaning with Python"],
     description: "Python syntax, collections, functions and practical data handling.",
@@ -131,7 +123,6 @@ const quizzes = [
   {
     title: "Statistics for Data Analysis",
     technology: "Statistics",
-    careerTitles: ["Data Analyst"],
     skills: ["Statistics"],
     topics: ["Statistics"],
     description: "Descriptive statistics, distributions and interpreting evidence.",
@@ -146,7 +137,6 @@ const quizzes = [
   {
     title: "UX Research and Usability",
     technology: "UX Design",
-    careerTitles: ["UI/UX Designer"],
     skills: ["UX Research", "Prototyping", "Accessibility"],
     topics: ["User research", "Prototyping", "Usability testing"],
     description: "Research methods, usability testing and accessible experience design.",

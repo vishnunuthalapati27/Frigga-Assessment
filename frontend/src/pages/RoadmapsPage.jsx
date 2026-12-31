@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { FiBookOpen, FiCheck, FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
-import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import Modal from "../components/common/Modal";
 import Notice from "../components/common/Notice";
 import PageHeader from "../components/common/PageHeader";
@@ -10,49 +8,29 @@ import api, { getErrorMessage } from "../services/api";
 const blankRoadmap = { title: "", targetCareer: "", description: "", stages: [{ title: "New stage", topics: [{ title: "First learning topic" }] }] };
 
 export default function RoadmapsPage() {
-  const { user } = useAuth();
-  const targetCareerId = typeof user?.targetCareer === "string" ? user.targetCareer : user?.targetCareer?._id || "";
   const [roadmaps, setRoadmaps] = useState([]);
-  const [recommendation, setRecommendation] = useState(null);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(blankRoadmap);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [usingRecommendation, setUsingRecommendation] = useState(false);
 
   const load = async () => {
     try {
-      const requests = [api.get("/roadmaps")];
-      if (targetCareerId) requests.push(api.get("/roadmaps/recommended"));
-      const [roadmapResponse, recommendationResponse] = await Promise.all(requests);
-      setRoadmaps(roadmapResponse.data.data.roadmaps);
-      setRecommendation(recommendationResponse?.data.data || null);
+      const { data } = await api.get("/roadmaps");
+      setRoadmaps(data.data.roadmaps);
       setError("");
     }
     catch (requestError) { setError(getErrorMessage(requestError)); }
     finally { setLoading(false); }
   };
-  useEffect(() => { load(); }, [targetCareerId]);
+  useEffect(() => { load(); }, []);
 
   const openNew = () => {
     setEditing("new");
     setForm(structuredClone(blankRoadmap));
     setError("");
-  };
-  const useRecommendedRoadmap = async () => {
-    setUsingRecommendation(true);
-    setError("");
-    try {
-      const { data } = await api.post("/roadmaps/recommended");
-      setNotice(data.data.created ? "Career roadmap added to your learning history." : "Your active roadmap is already in your learning history.");
-      await load();
-    } catch (requestError) {
-      setError(getErrorMessage(requestError));
-    } finally {
-      setUsingRecommendation(false);
-    }
   };
   const openEdit = (roadmap) => {
     setEditing(roadmap._id);
@@ -87,10 +65,8 @@ export default function RoadmapsPage() {
 
   return (
     <div className="page-stack">
-      <PageHeader eyebrow="LEARN WITH A PLAN" title="Learning Roadmaps" description="Break a big career goal into stages and practical learning topics." action={<button className="button button-primary" onClick={() => openNew()}><FiPlus /> New roadmap</button>} />
+      <PageHeader eyebrow="YOUR LEARNING JOURNEY" title="Learning Roadmaps" description="Break a learning goal into stages and practical topics." action={<button className="button button-primary" onClick={() => openNew()}><FiPlus /> New roadmap</button>} />
       {error && <Notice>{error}</Notice>}{notice && <Notice variant="success">{notice}</Notice>}
-      {!loading && recommendation && <div className="roadmap-template-banner"><div><span className="eyebrow">RECOMMENDED FOR {recommendation.career.title.toUpperCase()}</span><strong>{recommendation.template.title}</strong><small>{recommendation.template.description} · {recommendation.template.stages.length} ordered stages{recommendation.activeRoadmap ? ` · ${recommendation.activeRoadmap.progress}% complete` : ""}</small></div><button className="button button-secondary" disabled={usingRecommendation} onClick={useRecommendedRoadmap}>{usingRecommendation ? "Adding..." : "Use this roadmap"} <FiBookOpen /></button></div>}
-      {!loading && !recommendation && !targetCareerId && <div className="roadmap-template-banner"><div><span className="eyebrow">PERSONALIZE YOUR ROADMAP</span><strong>Choose a target career to get a learning path</strong><small>Your existing roadmaps remain available if you change careers.</small></div><Link className="button button-secondary" to="/careers">Explore careers <FiBookOpen /></Link></div>}
       {loading ? <div className="loading-screen"><span className="spinner" />Loading your roadmaps</div> : roadmaps.length ? <div className="roadmap-list">{roadmaps.map((roadmap) => (
         <article className="panel roadmap-card" key={roadmap._id}>
           <div className="roadmap-card-heading"><span className="career-icon"><FiBookOpen /></span><div className="roadmap-card-title"><h3>{roadmap.title}</h3><span>{roadmap.targetCareer || "Personal learning plan"} · {roadmap.status}</span></div><span className="roadmap-progress-percent">{roadmap.progress}%</span><div className="roadmap-actions"><button className="icon-button" onClick={() => openEdit(roadmap)} aria-label="Edit roadmap"><FiEdit2 /></button><button className="icon-button danger-action" onClick={() => remove(roadmap)} aria-label="Delete roadmap"><FiTrash2 /></button></div></div>
