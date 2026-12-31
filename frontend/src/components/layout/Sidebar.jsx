@@ -22,7 +22,6 @@ const navigation = [
   { label: "Skill Gap Analysis", path: "/analysis", icon: FiActivity },
   { label: "Learning Roadmaps", path: "/roadmaps", icon: FiBookOpen },
   { label: "Assessments", path: "/assessments", icon: FiCheckSquare },
-  { label: "Learning Resources", path: "/resources", icon: FiBookOpen },
   { label: "Learning Goals", path: "/goals", icon: FiTarget },
   { label: "My Progress", path: "/progress", icon: FiTrendingUp }
 ];

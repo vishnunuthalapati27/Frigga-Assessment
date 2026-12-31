@@ -5,17 +5,16 @@ const assert = require("node:assert/strict");
 const request = require("supertest");
 const { createApp } = require("../app");
 const { cookieOptions, issueToken } = require("../controllers/authController");
+const { setTargetCareer } = require("../controllers/careerController");
 const { analyzeSkillGap } = require("../services/skillGapService");
 const { publicQuiz, scoreAssessment } = require("../services/assessmentService");
 const { goalSchema } = require("../controllers/goalController");
 const { isGoalOverdue } = require("../controllers/analyticsController");
-const { isQuizRelevantToCareer } = require("../controllers/assessmentController");
-const { progressSchema } = require("../controllers/resourceController");
-const ResourceProgress = require("../models/ResourceProgress");
+const { listQuizzes } = require("../controllers/assessmentController");
+const AssessmentResult = require("../models/AssessmentResult");
+const Career = require("../models/Career");
 const Quiz = require("../models/Quiz");
 const quizData = require("../seeders/quizData");
-const careerData = require("../seeders/careerData");
-const resourceData = require("../seeders/resourceData");
 const { emailSchema, parseOrThrow, passwordSchema } = require("../utils/validation");
 
 test("health endpoint returns a consistent success response", async () => {
@@ -38,11 +37,9 @@ test("protected API endpoints reject requests without an authentication cookie",
     ["get", "/api/users/profile"],
     ["get", "/api/skills"],
     ["get", "/api/roadmaps"],
-    ["get", "/api/roadmaps/recommended"],
     ["get", "/api/goals"],
     ["get", "/api/assessments"],
     ["get", "/api/assessments/history"],
-    ["get", "/api/resources"],
     ["get", "/api/analytics/dashboard"]
   ]) {
     const response = await request(createApp())[method](path).expect(401);
@@ -122,42 +119,73 @@ test("quiz seeds have 5-10 questions and public quiz responses omit answers", ()
   assert.equal("explanation" in safeQuiz.questions[0], false);
 });
 
-test("career roadmaps, assessments, and resource seeds cover each seeded career", () => {
-  const careerTitles = new Set(careerData.map(({ title }) => title));
-  assert.equal(careerData.length, 9);
-  for (const career of careerData) {
-    assert.ok(career.roadmapTemplate.title.includes(career.title));
-    assert.ok(career.roadmapTemplate.stages.length > 0);
-    assert.ok(career.roadmapTemplate.stages.every((stage) => stage.topics.length > 0));
-    assert.ok(quizData.some((quiz) => quiz.careerTitles.includes(career.title)));
-    assert.ok(resourceData.some((resource) => resource.careerTitles.includes(career.title)));
-  }
-  assert.ok(quizData.every((quiz) => quiz.careerTitles.every((title) => careerTitles.has(title))));
-  assert.ok(resourceData.every((resource) => resource.url.startsWith("https://")));
-  assert.ok(resourceData.every((resource) => ["Documentation", "Video", "Course", "Tutorial", "Practice"].includes(resource.type)));
-  assert.ok(resourceData.every((resource) => ["Free", "Paid"].includes(resource.pricing)));
-  assert.ok(resourceData.every((resource) => resource.careerTitles.length > 0));
-  const mernStages = careerData.find(({ title }) => title === "MERN Stack Developer").roadmapTemplate.stages.map(({ title }) => title);
-  assert.deepEqual(mernStages, ["HTML and CSS", "JavaScript", "React", "Node.js", "Express.js and REST APIs", "MongoDB", "Full Stack Integration", "Final Project"]);
-  const javaStages = careerData.find(({ title }) => title === "Java Full Stack Developer").roadmapTemplate.stages.map(({ title }) => title);
-  assert.ok(javaStages.includes("Hibernate"));
-  assert.ok(javaStages.includes("Spring Core and MVC"));
-  assert.ok(javaStages.includes("Spring Boot and REST APIs"));
+test("available quiz catalog is not scoped to careers", () => {
+  assert.equal(quizData.length, 10);
+  assert.ok(quizData.every((quiz) => !("careerTitles" in quiz)));
+  assert.equal(Quiz.schema.path("careerTitles"), undefined);
 });
 
-test("assessment career filtering and resource progress validation are scoped", () => {
-  const mernQuiz = quizData.find(({ title }) => title === "React Essentials");
-  assert.equal(isQuizRelevantToCareer(mernQuiz, "MERN Stack Developer"), true);
-  assert.equal(isQuizRelevantToCareer(mernQuiz, "Data Analyst"), false);
-  const javaQuiz = quizData.find(({ title }) => title === "Java and Object-Oriented Programming");
-  assert.equal(isQuizRelevantToCareer(javaQuiz, "Java Full Stack Developer"), true);
-  assert.equal(isQuizRelevantToCareer(javaQuiz, "MERN Stack Developer"), false);
-  assert.equal(progressSchema.safeParse({ bookmarked: true }).success, true);
-  assert.equal(progressSchema.safeParse({ completed: false }).success, true);
-  assert.equal(progressSchema.safeParse({}).success, false);
-  assert.ok(ResourceProgress.schema.indexes().some(([index, options]) =>
-    index.userId === 1 && index.resourceId === 1 && options.unique
-  ));
+test("available quizzes endpoint returns the full catalog without requiring a target career", async () => {
+  const quizzes = [{ title: "React Essentials" }, { title: "Python Fundamentals" }];
+  const originalFind = Quiz.find;
+  Quiz.find = (...args) => {
+    assert.deepEqual(args, []);
+    return {
+      select(selection) {
+        assert.equal(selection, "title technology description skills topics questions._id");
+        return this;
+      },
+      sort(order) {
+        assert.deepEqual(order, { technology: 1 });
+        return Promise.resolve(quizzes);
+      }
+    };
+  };
+
+  try {
+    const response = await new Promise((resolve, reject) => {
+      listQuizzes(
+        { user: {} },
+        { status() { return this; }, json(body) { resolve(body); return this; } },
+        reject
+      );
+    });
+    assert.deepEqual(response.data.quizzes, quizzes);
+  } finally {
+    Quiz.find = originalFind;
+  }
+});
+
+test("Profile target career update saves the selected career to the user", async () => {
+  const careerId = "507f1f77bcf86cd799439011";
+  const career = { _id: careerId, title: "Frontend Developer" };
+  const user = { targetCareer: null, saves: 0, async save() { this.saves += 1; } };
+  const originalFindById = Career.findById;
+  Career.findById = async (id) => {
+    assert.equal(id, careerId);
+    return career;
+  };
+
+  try {
+    const response = await new Promise((resolve, reject) => {
+      setTargetCareer(
+        { body: { careerId }, user },
+        { status() { return this; }, json(body) { resolve(body); return this; } },
+        reject
+      );
+    });
+    assert.equal(user.targetCareer, careerId);
+    assert.equal(user.saves, 1);
+    assert.equal(response.data.career.title, career.title);
+  } finally {
+    Career.findById = originalFindById;
+  }
+});
+
+test("assessment history schema retains stored attempts and scores", () => {
+  for (const field of ["userId", "quizId", "score", "totalQuestions", "answers", "completedAt"]) {
+    assert.ok(AssessmentResult.schema.path(field));
+  }
 });
 
 test("assessment scoring validates all submitted IDs and computes score on the server", () => {
