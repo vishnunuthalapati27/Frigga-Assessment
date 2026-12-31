@@ -9,7 +9,6 @@ const roadmapRoutes = require("./routes/roadmapRoutes");
 const goalRoutes = require("./routes/goalRoutes");
 const assessmentRoutes = require("./routes/assessmentRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
-const resourceRoutes = require("./routes/resourceRoutes");
 const { errorHandler, notFoundHandler } = require("./middleware/errorHandler");
 
 function createApp({ clientUrl = process.env.CLIENT_URL || "http://localhost:5173" } = {}) {
@@ -29,7 +28,6 @@ function createApp({ clientUrl = process.env.CLIENT_URL || "http://localhost:517
   app.use("/api/roadmaps", roadmapRoutes);
   app.use("/api/goals", goalRoutes);
   app.use("/api/assessments", assessmentRoutes);
-  app.use("/api/resources", resourceRoutes);
   app.use("/api/analytics", analyticsRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -68,7 +68,7 @@ export default function SettingsPage() {
     try {
       const { data } = await api.put("/careers/target", { careerId: selectedCareerId });
       setUser({ ...user, targetCareer: data.data.career._id });
-      setCareerMessage(`Your target career is now ${data.data.career.title}. Recommendations have been refreshed.`);
+      setCareerMessage(`Your target career is now ${data.data.career.title}.`);
     } catch (requestError) {
       setCareerError(getErrorMessage(requestError));
     } finally {

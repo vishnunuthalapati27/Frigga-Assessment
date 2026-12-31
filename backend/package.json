@@ -9,7 +9,6 @@
     "dev": "node --watch server.js",
     "seed:careers": "node seeders/seedCareers.js",
     "seed:quizzes": "node seeders/seedQuizzes.js",
-    "seed:resources": "node seeders/seedResources.js",
     "test": "node --test"
   },
   "dependencies": {

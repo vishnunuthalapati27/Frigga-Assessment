@@ -15,7 +15,6 @@ const quizSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, unique: true },
     technology: { type: String, required: true, trim: true, index: true },
     description: { type: String, required: true, trim: true },
-    careerTitles: { type: [String], default: [], index: true },
     skills: { type: [String], default: [] },
     topics: { type: [String], default: [] },
     questions: {

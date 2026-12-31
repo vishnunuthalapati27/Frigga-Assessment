@@ -16,7 +16,7 @@ People starting a software career often know they need to learn, but are unsure 
 - **Skill inventory:** create, view, edit, delete, search and filter personal skills; duplicate names are prevented per account; strongest and developing skills are highlighted.
 - **Career Explorer:** browse and filter seeded career paths, view required skills and learning topics, set a target career and save or remove favorites.
 - **Skill gap analysis:** compare only the selected career's requirements to the user's skills. Beginner, Intermediate, Advanced and Expert score 1–4; achieved points are capped at each requirement, missing skills score zero and unrelated skills do not count.
-- **Roadmaps:** create and edit stages and topics, use a Full Stack Developer starter template, mark topics complete and track progress from completed topics.
+- **Roadmaps:** create and edit stages and topics, mark topics complete and track progress from completed topics.
 - **Learning goals:** create, update and remove goals, set deadlines and status, and update progress. Upcoming and overdue items are identified from their saved target dates.
 - **Assessments:** seeded JavaScript, React, HTML/CSS, Node.js and MongoDB quizzes. The API withholds answers until submission and scores submitted question IDs and options on the server. Results include answer review and account-specific history.
 - **Dashboard and progress:** display skill levels, readiness, roadmaps, goals, quiz results and recent activity derived from database records.
@@ -179,7 +179,7 @@ These are activities that occurred during this implementation; the verification 
 
 ## Future improvements
 
-- Add MongoDB-backed integration tests for registration/login/logout, resource ownership, profile/password updates, seed execution and cross-account isolation.
+- Add MongoDB-backed integration tests for registration/login/logout, profile/password updates, seed execution and cross-account isolation.
 - Add browser-driven responsive and accessibility checks, plus capture real screenshots.
 - Review dependency advisories and add an automated dependency update policy.
 - Consider a dedicated notification/activity feed, refresh-token strategy and deployment-specific cookie/CSRF policy before production use.
