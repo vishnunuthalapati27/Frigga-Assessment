@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { FiArrowLeft, FiArrowUpRight, FiCheckCircle, FiClock, FiPlay, FiXCircle } from "react-icons/fi";
-import { Link } from "react-router-dom";
 import Notice from "../components/common/Notice";
 import PageHeader from "../components/common/PageHeader";
 import api, { getErrorMessage } from "../services/api";
-import { useAuth } from "../context/AuthContext";
 
 export default function AssessmentsPage() {
-  const { user } = useAuth();
-  const targetCareerId = typeof user?.targetCareer === "string" ? user.targetCareer : user?.targetCareer?._id || "";
   const [quizzes, setQuizzes] = useState([]);
   const [selected, setSelected] = useState(null);
   const [answers, setAnswers] = useState({});
@@ -22,13 +18,11 @@ export default function AssessmentsPage() {
   useEffect(() => {
     setLoading(true);
     setSelected(null);
-    const requests = [loadHistory()];
-    if (targetCareerId) requests.push(api.get("/assessments"));
-    Promise.all(requests)
-      .then((responses) => setQuizzes(targetCareerId ? responses[1].data.data.quizzes : []))
+    Promise.all([api.get("/assessments"), loadHistory()])
+      .then(([{ data }]) => setQuizzes(data.data.quizzes))
       .catch((requestError) => setError(getErrorMessage(requestError)))
       .finally(() => setLoading(false));
-  }, [targetCareerId]);
+  }, []);
 
   const start = async (quiz) => {
     setError("");
@@ -74,10 +68,10 @@ export default function AssessmentsPage() {
   }
 
   return <div className="page-stack">
-    <PageHeader eyebrow="PRACTICE & REFLECT" title="Assessments" description="Short quizzes check understanding of topics associated with your target career." />
+    <PageHeader eyebrow="PRACTICE & REFLECT" title="Assessments" description="Short quizzes check understanding across core technologies." />
     {error && <Notice>{error}</Notice>}
     <div className="quiz-library-heading"><h3>Available quizzes</h3><span>{quizzes.length} topics</span></div>
-    {quizzes.length ? <div className="quiz-grid">{quizzes.map((quiz) => <article className="panel quiz-card" key={quiz._id}><div className="quiz-card-top"><span className="quiz-topic">{quiz.technology}</span><span className="quiz-duration"><FiClock /> {quiz.questions.length} questions</span></div><h3>{quiz.title}</h3><p>{quiz.description}</p><button className="button button-secondary button-wide" onClick={() => start(quiz)}>Start quiz <FiPlay /></button></article>)}</div> : <div className="panel list-empty"><span className="empty-icon"><FiPlay /></span><h3>{targetCareerId ? "No assessments match this career yet" : "Choose a target career to see assessments"}</h3><p>{targetCareerId ? "Career-specific assessments will appear here when the quiz catalog has been seeded." : "Select a career to see quizzes relevant to your learning path."}</p>{!targetCareerId && <Link className="button button-secondary" to="/careers">Explore careers <FiArrowUpRight /></Link>}</div>}
+    {quizzes.length ? <div className="quiz-grid">{quizzes.map((quiz) => <article className="panel quiz-card" key={quiz._id}><div className="quiz-card-top"><span className="quiz-topic">{quiz.technology}</span><span className="quiz-duration"><FiClock /> {quiz.questions.length} questions</span></div><h3>{quiz.title}</h3><p>{quiz.description}</p><button className="button button-secondary button-wide" onClick={() => start(quiz)}>Start quiz <FiPlay /></button></article>)}</div> : <div className="panel list-empty"><span className="empty-icon"><FiPlay /></span><h3>No quizzes are available yet</h3><p>The quiz catalog will appear here once it has been seeded.</p></div>}
     <section className="panel history-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR PRACTICE</span><h3>Assessment history</h3></div></div>{history.length ? <div className="history-list">{history.map((item) => <div className="history-row" key={item._id}><div><strong>{item.quizId?.title || "Assessment"}</strong><span>{item.quizId?.technology || "Quiz"} · {new Date(item.completedAt).toLocaleDateString()}</span></div><b className="score-pill">{item.score}%</b></div>)}</div> : <p className="history-empty">Your submitted quizzes will appear here.</p>}</section>
   </div>;
 }
